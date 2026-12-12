@@ -1,5 +1,5 @@
 [submodule "TerrariaServerAPI"]
 	path = TerrariaServerAPI
-	url = https://github.com/KRWCLASSIC/TSAPI-1.4.6.git
+	url = https://github.com/NyxStudios/TerrariaAPI-Server.git
 	ignore = dirty
-	branch = terraria-1.4.6
+	branch = general-devel
