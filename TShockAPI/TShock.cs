@@ -284,6 +284,7 @@ namespace TShockAPI
 
 				TShockConfig.OnConfigRead += OnConfigRead;
 				FileTools.SetupConfig();
+				Netplay.UseUPNP = Config.Settings.EnableUPnP;
 
 				Main.ServerSideCharacter = ServerSideCharacterConfig.Settings.Enabled;
 
@@ -1905,6 +1906,7 @@ namespace TShockAPI
 			{
 				Netplay.ListenPort = file.Settings.ServerPort;
 			}
+			Netplay.UseUPNP = file.Settings.EnableUPnP;
 
 			if (file.Settings.MaxSlots > Main.maxPlayers - file.Settings.ReservedSlots)
 				file.Settings.MaxSlots = Main.maxPlayers - file.Settings.ReservedSlots;
