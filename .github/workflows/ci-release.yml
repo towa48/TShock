@@ -1,0 +1,82 @@
+name: CI Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+env:
+  OTAPI_TERRARIA_VERSION: 1.4.6.2
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }} release
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        arch: ["linux-x64", "linux-arm64"]
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Configure GitHub Packages
+        run: dotnet nuget add source "https://nuget.pkg.github.com/towa48/index.json" --name "OtapiUpcoming" --username "${{ github.actor }}" --password "${{ secrets.OTAPI_TOKEN }}" --store-password-in-clear-text
+
+      - name: Install msgfmt and zip
+        run: sudo apt-get update && sudo apt-get install -y gettext zip
+
+      - name: Produce installer
+        run: dotnet publish TShockInstaller -r ${{ matrix.arch }} -f net9.0 -c Release -p:PublishSingleFile=true --self-contained
+
+      - name: Produce server
+        run: dotnet publish TShockLauncher -r ${{ matrix.arch }} -f net9.0 -c Release -p:PublishSingleFile=true --no-self-contained
+
+      - name: Assemble release archive
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          publish_dir="TShockLauncher/bin/Release/net9.0/${ARCH}/publish"
+          cp "TShockInstaller/bin/Release/net9.0/${ARCH}/publish/"* "$publish_dir/"
+          version="${GITHUB_REF_NAME#v}"
+          archive="TShock-${version}-for-Terraria-${OTAPI_TERRARIA_VERSION}-${ARCH}-Release.zip"
+          (cd "$publish_dir" && zip -r "$GITHUB_WORKSPACE/$archive" .)
+
+      - name: Upload release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.arch }}
+          path: TShock-*-for-Terraria-*-Release.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download release archives
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "${GITHUB_REF_NAME}" release-assets/*.zip \
+            --title "TShock ${version} for Terraria ${OTAPI_TERRARIA_VERSION}" \
+            --generate-notes
