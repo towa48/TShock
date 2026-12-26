@@ -78,5 +78,6 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           gh release create "${GITHUB_REF_NAME}" release-assets/*.zip \
+            --repo "${GITHUB_REPOSITORY}" \
             --title "TShock ${version} for Terraria ${OTAPI_TERRARIA_VERSION}" \
             --generate-notes
