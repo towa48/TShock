@@ -49,6 +49,8 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           pull: true
+          secrets: |
+            OTAPI_TOKEN=${{ secrets.OTAPI_TOKEN }}
           cache-from: type=gha, scope=${{ github.workflow }}
           cache-to: type=gha, scope=${{ github.workflow }}
       - name: Generate build provenance attestation

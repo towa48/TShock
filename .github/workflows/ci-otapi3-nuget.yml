@@ -18,6 +18,8 @@ jobs:
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: 9.0.x
+    - name: Configure GitHub Packages
+      run: dotnet nuget add source "https://nuget.pkg.github.com/towa48/index.json" --name "OtapiUpcoming" --username "${{ github.actor }}" --password "${{ secrets.OTAPI_TOKEN }}" --store-password-in-clear-text
     - name: Restore dependencies
       run: dotnet restore
     - name: Build

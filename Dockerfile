@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1
+
 # TARGETPLATFORM and BUILDPLATFORM are automatically filled in by Docker buildx.
 # They should not be set in the global scope manually.
 
@@ -11,13 +13,20 @@ WORKDIR /TShock
 COPY . ./
 
 # Build and package release based on target architecture
-RUN dotnet build -v m
+RUN --mount=type=secret,id=OTAPI_TOKEN \
+  dotnet nuget add source "https://nuget.pkg.github.com/towa48/index.json" \
+    --name "OtapiUpcoming" \
+    --username "github-actions" \
+    --password "$(cat /run/secrets/OTAPI_TOKEN)" \
+    --store-password-in-clear-text \
+  && dotnet build -v m \
+  && dotnet nuget remove source "OtapiUpcoming"
 WORKDIR /TShock/TShockLauncher
 
 # Make TARGETPLATFORM available to the container.
 ARG TARGETPLATFORM
 
-RUN \ 
+RUN --mount=type=secret,id=OTAPI_TOKEN \
   case "${TARGETPLATFORM}" in \
     "linux/amd64") export ARCH="linux-x64" \
     ;; \
@@ -30,7 +39,13 @@ RUN \
     *) echo "Error: Unsupported platform ${TARGETPLATFORM}" && exit 1 \
     ;; \
   esac && \
-  dotnet publish -o output/ -r "${ARCH}" -v m -f net9.0 -c Release -p:PublishSingleFile=true --self-contained false
+  dotnet nuget add source "https://nuget.pkg.github.com/towa48/index.json" \
+    --name "OtapiUpcoming" \
+    --username "github-actions" \
+    --password "$(cat /run/secrets/OTAPI_TOKEN)" \
+    --store-password-in-clear-text && \
+  dotnet publish -o output/ -r "${ARCH}" -v m -f net9.0 -c Release -p:PublishSingleFile=true --self-contained false && \
+  dotnet nuget remove source "OtapiUpcoming"
 
 # Runtime image
 FROM mcr.microsoft.com/dotnet/runtime:9.0 AS linux_base

@@ -15,6 +15,9 @@ jobs:
         with:
           dotnet-version: 9.0.x
 
+      - name: Configure GitHub Packages
+        run: dotnet nuget add source "https://nuget.pkg.github.com/towa48/index.json" --name "OtapiUpcoming" --username "${{ github.actor }}" --password "${{ secrets.OTAPI_TOKEN }}" --store-password-in-clear-text
+
       - name: Run tests
         run: dotnet test
 
@@ -32,6 +35,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 9.0.x
+
+      - name: Configure GitHub Packages
+        run: dotnet nuget add source "https://nuget.pkg.github.com/towa48/index.json" --name "OtapiUpcoming" --username "${{ github.actor }}" --password "${{ secrets.OTAPI_TOKEN }}" --store-password-in-clear-text
 
       - name: Install msgfmt
         run: sudo apt-get install -y gettext
