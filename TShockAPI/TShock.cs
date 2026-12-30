@@ -195,6 +195,7 @@ namespace TShockAPI
 			: base(game)
 		{
 			Config = new TShockConfig();
+			Netplay.UseGNS = Config.Settings.EnableGNS;
 			ServerSideCharacterConfig = new ServerSideConfig();
 			ServerSideCharacterConfig.Settings.StartingInventory.Add(new NetItem(-15, 1, 0));
 			ServerSideCharacterConfig.Settings.StartingInventory.Add(new NetItem(-13, 1, 0));
@@ -1906,6 +1907,7 @@ namespace TShockAPI
 			{
 				Netplay.ListenPort = file.Settings.ServerPort;
 			}
+			Netplay.UseGNS &= file.Settings.EnableGNS;
 			Netplay.UseUPNP = file.Settings.EnableUPnP;
 
 			if (file.Settings.MaxSlots > Main.maxPlayers - file.Settings.ReservedSlots)

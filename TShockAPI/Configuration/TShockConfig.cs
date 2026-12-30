@@ -23,6 +23,10 @@ namespace TShockAPI.Configuration
 		[Description("The port the server runs on.")]
 		public int ServerPort = 7777;
 
+		/// <summary>Whether the server enables the GNS UDP transport.</summary>
+		[Description("Whether the server enables the GNS UDP transport. The UDP transport uses the same port as ServerPort.")]
+		public bool EnableGNS = false;
+
 		/// <summary>Whether the server tries to forward its port on the local router with UPnP. Not useful on hosted/VPS servers.</summary>
 		[Description("Whether the server tries to forward its port on the local router with UPnP.\nWhen it fails, Terraria 1.4.6 tells every player that port forwarding failed. Not useful on hosted/VPS servers.")]
 		public bool EnableUPnP = false;
