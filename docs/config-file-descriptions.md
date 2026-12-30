@@ -229,6 +229,13 @@ Whether or not to display chat messages above players' heads.
 * **Field type**: `Boolean`
 * **Default**: `False`
 
+## EnableGNS
+Whether the server enables the GNS UDP transport. The UDP transport uses the same port as `ServerPort`.
+When enabled, the native `GNS_Wrapper` library must be available for the server's operating system and architecture.
+The configured port must also be allowed for UDP traffic by the firewall or hosting provider.
+* **Field type**: `Boolean`
+* **Default**: `False`
+
 ## EnableGeoIP  
 Whether or not to announce a player's geographic location on join, based on their IP.
 * **Field type**: `Boolean`
